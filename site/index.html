@@ -236,6 +236,30 @@
   .to-top:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
   .to-top svg{width:20px;height:20px;}
   @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto !important;}.to-top{transition:none;transform:none;}}
+  /* The app picture opens large (script at the end): a magnifier button in its corner, and the
+     enlarged picture in a <dialog> over a dark backdrop, the same in both themes. */
+  .zoom-wrap{position:relative;display:block;}
+  .zoom-wrap img{cursor:zoom-in;}
+  .zoom-btn{position:absolute;right:12px;bottom:12px;width:44px;height:44px;padding:0;display:grid;place-items:center;
+    border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:zoom-in;
+    box-shadow:0 8px 22px -10px rgba(0,0,0,.5);}
+  .zoom-btn:hover{border-color:var(--acc);color:var(--acc-text);}
+  .zoom-btn:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
+  .zoom-btn svg{width:20px;height:20px;}
+  .zoom-dialog{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:64px 16px 24px;border:0;
+    background:transparent;box-sizing:border-box;}
+  .zoom-dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+  .zoom-dialog::backdrop{background:rgba(8,9,12,.88);}
+  .zoom-img{max-width:min(96vw,1800px);max-height:calc(100vh - 170px);height:auto;object-fit:contain;border-radius:8px;
+    box-shadow:0 12px 40px rgba(0,0,0,.5);}
+  .zoom-caption{margin:0;max-width:64ch;text-align:center;font-size:14px;color:#e7e9ee;}
+  .zoom-full{font-size:13.5px;color:#e7e9ee;text-decoration:underline;text-underline-offset:3px;}
+  .zoom-close{position:fixed;top:14px;right:14px;width:44px;height:44px;padding:0;border-radius:50%;
+    border:1px solid rgba(255,255,255,.35);background:rgba(20,22,28,.75);color:#fff;font-size:26px;line-height:1;cursor:pointer;}
+  .zoom-close:focus-visible,.zoom-full:focus-visible{outline:2px solid #ff7a45;outline-offset:2px;}
+  html.zoom-open{overflow:hidden;}
+  @media (prefers-reduced-motion: no-preference){.zoom-dialog[open] .zoom-img{animation:zoom-in .2s ease-out;}}
+  @keyframes zoom-in{from{opacity:0;transform:scale(.97);}to{opacity:1;transform:none;}}
 </style>
 </head>
 <body id="top">
@@ -646,6 +670,79 @@ renderPlan("travel_story");
     if (first) first.focus({ preventScroll: true });
   });
   update();
+})();
+
+// The app picture opens large: a magnifier button in its corner, and the picture itself can be
+// clicked too. It opens in a <dialog> over a dark backdrop, with its description and a link to the
+// full-size file. Esc, the close button or a click beside the picture closes it, and focus goes back
+// to the button. The light and dark versions share one button: it opens the one shown.
+(function () {
+  const frame = document.querySelector(".hero-media");
+  const imgs = frame ? [...frame.querySelectorAll("img")] : [];
+  if (!imgs.length || typeof HTMLDialogElement !== "function") return;
+
+  const make = (tag, cls, attrs = {}) => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+  const dialog = make("dialog", "zoom-dialog", { "aria-label": "Enlarged picture" });
+  const closeBtn = make("button", "zoom-close", { type: "button", "aria-label": "Close" });
+  closeBtn.textContent = "×";
+  const big = make("img", "zoom-img", { alt: "" });   // its src is set each time it opens; the caption describes it
+  const caption = make("p", "zoom-caption");
+  const full = make("a", "zoom-full", { target: "_blank", rel: "noopener" });
+  full.textContent = "Open full size";
+  dialog.append(closeBtn, big, caption, full);
+  document.body.append(dialog);
+
+  // As large as the window allows, but at most twice the file's own size.
+  const fit = () => {
+    const nw = big.naturalWidth, nh = big.naturalHeight;
+    if (!nw || !nh) return;
+    const scale = Math.min(Math.min(window.innerWidth * 0.96, 1800) / nw, (window.innerHeight - 170) / nh, 2);
+    big.style.width = `${Math.round(nw * scale)}px`;
+  };
+  big.addEventListener("load", fit);
+  window.addEventListener("resize", () => { if (dialog.open) fit(); });
+
+  const wrap = make("span", "zoom-wrap");
+  imgs[0].before(wrap);
+  wrap.append(...imgs);
+  const btn = make("button", "zoom-btn", { type: "button", "aria-label": "Enlarge picture" });
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of [["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"],
+    ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]]) svg.setAttribute(k, v);
+  const lens = document.createElementNS(NS, "circle");
+  for (const [k, v] of [["cx", "11"], ["cy", "11"], ["r", "7"]]) lens.setAttribute(k, v);
+  const marks = document.createElementNS(NS, "path");
+  marks.setAttribute("d", "M21 21l-4.35-4.35M11 8v6M8 11h6");
+  svg.append(lens, marks);
+  btn.append(svg);
+  wrap.append(btn);
+
+  const open = () => {
+    const shown = imgs.find((im) => im.getClientRects().length > 0) || imgs[0];
+    const src = shown.currentSrc || shown.src;
+    caption.textContent = shown.alt;
+    big.style.width = "";
+    big.src = src;
+    full.href = src;
+    if (big.complete) fit();
+    document.documentElement.classList.add("zoom-open");
+    dialog.showModal();
+  };
+  dialog.addEventListener("close", () => {
+    document.documentElement.classList.remove("zoom-open");
+    btn.focus({ preventScroll: true });
+  });
+  closeBtn.addEventListener("click", () => dialog.close());
+  // A click on the backdrop or beside the picture closes; on the picture, its text or its link it doesn't.
+  dialog.addEventListener("click", (e) => { if (![big, caption, full].includes(e.target)) dialog.close(); });
+  btn.addEventListener("click", open);
+  for (const im of imgs) im.addEventListener("click", open);
 })();
 </script>
 </body>
