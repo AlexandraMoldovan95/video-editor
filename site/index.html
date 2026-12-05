@@ -218,6 +218,9 @@
   /* The footer: the name, centred. */
   .footer-inner{text-align:center;}
   .footer-name{color:var(--muted);font-size:13px;}
+  /* Second line: who built it, with a link to the case study. */
+  .footer-credit{display:block;margin-top:4px;}
+  .footer-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
   /* "Back to top": a round button in the bottom-right corner, by the scrollbar, 100px up (the
      height Netlify's badge takes on the other portfolio sites, so it sits in the same place on
      all of them). The script shows it only on a page at least two screens tall, after half a
@@ -260,7 +263,7 @@
       <div class="hero-text">
       <div class="eyebrow">Python · FastAPI · ffmpeg · local web app</div>
       <h1>Video Editor</h1>
-      <p class="pitch">Drop in your clips and photos and get a first edit of a short video: vertical, square or horizontal. <strong>Claude suggests the cut</strong>, the colour and the on-screen text; the app checks that plan and renders it with ffmpeg. Everything stays yours to change or lock before it renders.</p>
+      <p class="pitch">Drop in your clips and photos and get a first edit of a short video: vertical, square or horizontal. <strong>Claude suggests the cut</strong>, the colour and the on-screen text. The app checks the plan, then makes the video. You can change or lock anything first.</p>
 
       <div class="cta-row">
         <a href="#demo" class="btn btn-accent">Try it below ↓</a>
@@ -269,7 +272,7 @@
 
       <div class="stats-row">
         <div class="stat"><b>~2 min</b><span>for a first draft, instead of about an hour by hand</span></div>
-        <div class="stat"><b>4</b><span>bugs that could crash it or lose work, found on purpose and fixed</span></div>
+        <div class="stat"><b>1080p</b><span>final video, ready to post</span></div>
         <div class="stat"><b>3</b><span>ready-made plans to try below, no API key needed</span></div>
       </div>
       </div>
@@ -278,7 +281,7 @@
         <video src="images/video-editor-demo/draft.mp4" poster="images/video-editor-demo/draft-poster.jpg"
                muted loop playsinline autoplay preload="metadata"
                aria-label="A vertical video made by the app from the sample clips"></video>
-        <figcaption>Real output: the draft the app rendered from the "Cinematic travel story" plan</figcaption>
+        <figcaption>The draft the app made from the "Cinematic travel story" plan</figcaption>
       </figure>
       </div>
 
@@ -293,7 +296,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2>Play with it</h2>
-        <p>A real project saved from the app, with the same ten clips and photos it was tested with. Pick one of the three plans to see how the AI edited them.</p>
+        <p>A project saved from the app, with the same ten clips and photos it was tested with. Pick one of the three plans to see how the AI edited them.</p>
       </div>
 
       <div class="demo-banner">
@@ -328,7 +331,7 @@
                 <source src="images/video-editor-demo/draft.mp4" type="video/mp4">
               </video>
             </div>
-            <p class="preview-note">The real draft the app rendered from the "Cinematic travel story" plan, not a mockup. Drafts are 540×960, for checking; the final video is 1080×1920, ready to post.</p>
+            <p class="preview-note">The draft the app rendered from the "Cinematic travel story" plan. Drafts are 540×960, for checking; the final video is 1080×1920, ready to post.</p>
             <button class="fake-btn" disabled title="Needs the real app">Render final</button>
             <button class="fake-btn" disabled title="Needs the real app">⚡ Quick preview</button>
           </div>
@@ -345,7 +348,7 @@
         <blockquote class="quote">Hand-editing a 30-second reel (picking the best seconds, cutting to the beat, adding text) easily takes an hour. I wanted a tool that gets me a good first draft in about two minutes.</blockquote>
         <div class="prose">
           <p>You drop in your clips and photos, pick a style, and the AI plans the edit: the order, the cuts, the colour and the text. Then it's yours. Change anything, lock what already works, and ask for a new version of the rest.</p>
-          <p>Getting an AI to suggest an edit turned out to be the easy part. The real work was deciding <strong>what the AI gets to choose</strong> and <strong>what the code checks every time, whatever the AI says</strong>. The AI never writes a video command itself.</p>
+          <p>Getting an AI to suggest an edit turned out to be the easy part. The hard part was deciding what the AI may choose and what the code always checks. The AI never writes a video command itself.</p>
         </div>
       </div>
     </div>
@@ -373,10 +376,10 @@
       <h2>Highlights</h2>
       <div class="text-body">
         <ul class="points">
-          <li><strong>"AI decides, code executes."</strong> Claude never runs a video command. It sends back a plan, and the code checks it against strict rules before anything renders. If the plan breaks a rule, Claude gets one more try with the error attached. Nothing unchecked ever runs.</li>
+          <li><strong>The AI suggests, the code decides.</strong> Claude never runs a video command. It sends back a plan, and the code checks it against strict rules before anything is made. If the plan breaks a rule, Claude gets one more try, with the error attached.</li>
           <li><strong>Beat tracking written from scratch.</strong> No audio library, just numpy: it finds the tempo and where each beat falls, so the edit can follow the music.</li>
-          <li><strong>I tried to break it on purpose.</strong> A robustness check went looking for anything that could crash the app or lose a project. One bad upload used to take a whole project down. That bug and three others are fixed, and each fix was checked end to end, not just "it ran".</li>
-          <li><strong>Tested with a real user, twice.</strong> Two rounds of usability testing with someone who makes Reels and isn't technical. What got in their way was fixed: labels in plain words instead of editing jargon, errors that say how to fix them, a question before a file is removed, and the simple mode.</li>
+          <li><strong>A hunt for crashes.</strong> A review went looking for anything that could crash the app or lose a project. One bad upload used to take a whole project down. That bug and three others are fixed, and each fix was tested from start to finish.</li>
+          <li><strong>Tested twice with a Reels creator.</strong> Two rounds of usability testing with someone who makes Reels and isn't technical. What got in their way was fixed: plain labels instead of editing jargon, errors that say how to fix them, a question before a file is removed, and the simple mode.</li>
         </ul>
       </div>
     </div>
@@ -387,9 +390,9 @@
       <h2>My role</h2>
       <div class="text-body">
         <ul class="points">
-          <li><strong>Product and design.</strong> The idea, the screens, and the line between what the AI decides and what the code enforces. I built it in pair-programming with Claude, starting from a written requirements doc and going through the pipeline one stage at a time.</li>
-          <li><strong>Quality.</strong> I tested every stage by hand: rendering, the AI planner, the server and the screens. For the tricky parts (overlays, audio timing, beat sync) I made test clips with a known right answer and checked the exact pixels and sound against it. On top of that, 65 automated tests run on every push.</li>
-          <li><strong>Architecture.</strong> Three separate steps: <code>planner.py</code> asks Claude for a plan, <code>edl.py</code> checks it (overlaps, transitions, text), and only then does <code>render.py</code> build the video. Beat tracking, subtitles and the preview cache are kept apart, so a shortcut in one can't break another.</li>
+          <li><strong>Product and design.</strong> The idea, the screens, and the line between what the AI decides and what the code enforces. I built it with Claude Cowork, in the Claude desktop app (later changes in Claude Code), starting from a written requirements doc and going through the pipeline one stage at a time.</li>
+          <li><strong>Quality.</strong> I tested every stage by hand: rendering, the AI planner, the server and the screens. For the tricky parts (overlays, audio timing, beat sync) I made test clips with a known right answer and checked the exact pixels and sound against it. On top of that, automated tests run on every change.</li>
+          <li><strong>Architecture.</strong> Three separate steps: one asks Claude for a plan, one checks it, and only then is the video built. Beat tracking, subtitles and the preview cache are kept apart, so a shortcut in one can't break another.</li>
         </ul>
         <div class="stack-row">
           <span class="chip">Python</span>
@@ -407,12 +410,12 @@
     <div class="wrap text-section">
       <h2>Known limitations</h2>
       <div class="text-body">
-        <p class="lede">What doesn't work perfectly yet, said plainly.</p>
+        <p class="lede">What doesn't work perfectly yet.</p>
         <ul class="points">
           <li><strong>The AI sees only 4 frames per clip.</strong> That's enough for calm footage, but in a clip with a lot of action it can miss the best moment. You can help it: mark the part of the clip to use and leave the AI a note, or run a deep scan on that one cut (20 frames).</li>
-          <li><strong>Beat tracking was tested on made-up tracks</strong> (128 and 95 BPM, about 22 ms off). On music without a clear drum beat it can guess wrong; turn off "On beat" for that song.</li>
-          <li><strong>Rendering, audio and the screens are tested by hand.</strong> The 65 automated tests cover the plan rules (27), the AI request loop (16), the message for a missing API key (8) and projects: names, formats and removing a file (14). Testing by hand is thorough, but it doesn't scale the way automated tests do.</li>
-          <li><strong>Subtitles were tested with a computer voice, not real people yet.</strong> On a normal Windows install, Whisper got all 31 words of a script read by the Windows voice, and the subtitles followed the cuts. Real voices, background noise and Romanian are still untested.</li>
+          <li><strong>Beat tracking was tested on made-up tracks only.</strong> On music without a clear drum beat it can guess wrong; turn off "On beat" for that song.</li>
+          <li><strong>Rendering, audio and the screens are tested by hand.</strong> The automated tests cover the plan rules, the AI request loop, the message for a missing API key and the project files. Testing by hand is thorough, but it doesn't scale the way automated tests do.</li>
+          <li><strong>Subtitles were tested with a computer voice only.</strong> On a normal Windows install, Whisper got every word of a script read by the Windows voice, and the subtitles followed the cuts. Real voices, background noise and Romanian are still untested.</li>
           <li><strong>The DaVinci export hasn't been opened in DaVinci yet.</strong> The timeline file is checked against OpenTimelineIO, but nobody has imported it into DaVinci Resolve or Final Cut so far.</li>
         </ul>
       </div>
@@ -423,6 +426,7 @@
 <footer>
   <div class="wrap footer-inner">
     <span class="footer-name">Video Editor · MIT license</span>
+    <span class="footer-name footer-credit">Built by Alexandra Moldovan with Claude Cowork and Claude Code · <a href="https://alexandra-moldovan.netlify.app/projects/video-editor.html">Case study</a></span>
   </div>
 </footer>
 
