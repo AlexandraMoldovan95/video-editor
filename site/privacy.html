@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy — Video Editor</title>
+<meta name="description" content="What the Video Editor site and app do with your data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Cpath d='M12.5 9.5v13l10.5-6.5z' fill='%23ff7a45'/%3E%3C/svg%3E">
+<!-- The same theme as the main page: the saved choice, or the system setting. -->
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('ve-site-theme'); } catch (e) { /* storage blocked: follow the system */ }
+  var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+})();
+</script>
+<style>
+  /* The main page's palettes (index.html), so this page looks like the rest of the site. */
+  :root{
+    --bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--text:#e7e9ee;--muted:#8a91a0;--acc-text:#ff7a45;
+    color-scheme:dark;
+  }
+  :root[data-theme="light"]{
+    --bg:#eceef2;--panel:#ffffff;--line:#d3d8e0;--text:#16191f;--muted:#5a6270;--acc-text:#b3471a;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;}
+  a{color:var(--acc-text);}
+  .topbar{padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1040px;margin:0 auto;}
+  .brand{font-weight:650;font-size:15px;color:var(--text);text-decoration:none;}
+  .brand span{color:var(--acc-text);}
+  .back{font-size:14px;color:var(--muted);text-decoration:none;}
+  .back:hover{color:var(--text);}
+  main{flex:1 0 auto;max-width:760px;margin:0 auto;padding:40px 24px 56px;width:100%;}
+  h1{font-size:34px;font-weight:650;letter-spacing:-.01em;margin:0 0 16px;}
+  h2{font-size:19px;font-weight:650;margin:28px 0 6px;}
+  p{color:var(--muted);line-height:1.65;margin:0 0 12px;font-size:15.5px;}
+  p a{text-underline-offset:3px;}
+  .privacy-date{font-size:13.5px;margin-top:22px;}
+  footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="brand">Video <span>Editor</span></a>
+    <a class="back" href="index.html">← Back to Video Editor</a>
+  </div>
+</div>
+
+<main>
+  <h1>Privacy</h1>
+  <p>Video Editor is mine: Alexandra Moldovan, a private person in Romania. It is a free portfolio
+    project. Under the GDPR, I am the controller for the little personal data described here.</p>
+
+  <h2>This site</h2>
+  <p>The site shows a saved demo project: the clips, the plans and the video are files on this site.
+    Nothing you click is sent anywhere, and there are no accounts. If you switch between the light and
+    the dark theme, your browser remembers the choice, on your device only.</p>
+
+  <h2>The full app</h2>
+  <p>The full app runs on your own computer, and your videos stay there. To plan an edit, it sends a few
+    still frames of each clip, their details, the subtitle text if you use subtitles, and your notes to
+    Anthropic, with your own key, under your own Anthropic account and
+    <a href="https://www.anthropic.com/legal/privacy">Anthropic's privacy policy</a>. Subtitles are made
+    on your computer. I receive nothing from the app.</p>
+
+  <h2>Hosting</h2>
+  <p>The site is hosted by Vercel, in the United States, which receives the technical details of each
+    visit: your IP address, your browser and the page asked for. Vercel handles them for me, only to
+    deliver the pages and keep the site safe from abuse, which is my legitimate interest (GDPR Article
+    6(1)(f)), and keeps them only as long as it needs them for that, as
+    <a href="https://vercel.com/legal/privacy-notice">its privacy notice</a> explains. Vercel takes part in
+    the EU–US Data Privacy Framework, which the European Commission recognises as protecting personal
+    data to the standard of EU law.</p>
+  <p>The site sets no cookies, has no analytics and no forms, and loads nothing from other websites.
+    Nothing here makes automated decisions about you.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask me what personal data I have about you, and ask me to correct it, delete it, limit its
+    use, or send you a copy; you can also object to its use. From the site and the app I receive none,
+    so most of these requests will have nothing to act on, but you can always ask, through the contact
+    on <a href="https://alexandra-moldovan.netlify.app/">my portfolio</a>. You can also complain to a data
+    protection authority: in Romania, the <a href="https://www.dataprotection.ro/">ANSPDCP</a>, or the
+    one in the country where you live.</p>
+  <p class="privacy-date">Last updated: 5 December 2026.</p>
+</main>
+
+<footer>Video Editor · MIT license</footer>
+</body>
+</html>
