@@ -16,7 +16,8 @@ from app import main
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "PROJECTS", tmp_path)
-    return TestClient(main.app)
+    # localhost, as the browser opens the app: the server only answers to its own host names
+    return TestClient(main.app, base_url="http://localhost:8000")
 
 
 def new_project(client) -> str:

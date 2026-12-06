@@ -45,7 +45,7 @@ def test_ai_routes_answer_at_once_without_a_key(no_dotenv, monkeypatch, path):
     from app import main
     started = []
     monkeypatch.setattr(main, "run_job", lambda *a, **k: started.append(a) or "job")
-    r = TestClient(main.app).post(path)
+    r = TestClient(main.app, base_url="http://localhost:8000").post(path)
     assert r.status_code == 503
     assert r.json()["detail"] == planner.MISSING_KEY
     assert started == []
@@ -60,6 +60,6 @@ def test_config_says_whether_the_ai_is_ready(no_dotenv, monkeypatch, key, ready)
     else:
         monkeypatch.setenv("ANTHROPIC_API_KEY", key)
     from app import main
-    cfg = TestClient(main.app).get("/api/config").json()
+    cfg = TestClient(main.app, base_url="http://localhost:8000").get("/api/config").json()
     assert cfg["ai_ready"] is ready
     assert "test-not-a-real-key" not in json.dumps(cfg)

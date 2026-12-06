@@ -12,11 +12,13 @@ import time
 import traceback
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .demo_presets import DEMO_PRESETS
 from .edl import (EDL, clamp_audio_trim, clamp_transitions, overlap_errors, overlay_errors, text_errors,
@@ -40,6 +42,31 @@ PROJECTS.mkdir(exist_ok=True)
 ALLOWED = VIDEO_EXT | IMAGE_EXT
 
 app = FastAPI(title="Video Editor")
+
+# The app is opened as http://localhost:8000 (or 127.0.0.1) on the same computer, and only answers
+# to those names. Without this, a website could point its own domain at 127.0.0.1 ("DNS rebinding"),
+# become same-origin with this server and read the projects and their files. Other names get 400.
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+
+
+@app.middleware("http")
+async def refuse_other_websites(request: Request, call_next):
+    """A request that changes something must come from this app's own page.
+
+    Another website open in the same browser can't read the answers (no CORS here), but a form post,
+    an upload or a bodiless POST from it still reaches the server without any preflight: it could
+    delete files, overwrite a plan, or start AI plans that spend the Anthropic credits. Browsers send
+    Origin on every such request, and the page's own requests carry this server's address. A request
+    without Origin comes from a script on this computer (uvicorn listens on 127.0.0.1 by default).
+    """
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        origin = request.headers.get("origin")
+        if origin is not None and urlsplit(origin).netloc != request.headers.get("host", ""):
+            return JSONResponse({"detail": "requests from other websites are not accepted"}, status_code=403)
+    return await call_next(request)
+
+
 JOBS: dict[str, dict] = {}
 PLANNING: set[str] = set()   # projects with an AI plan in progress -> EDL edits are refused (would be lost otherwise)
 
